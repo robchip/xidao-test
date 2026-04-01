@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测测你的认知体质 | 习道</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #0a0a1a; color: #fff; min-height: 100vh; }
+  
+  .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+  
+  /* 封面 */
+  .page-cover { text-align: center; padding: 60px 20px; }
+  .cover-icon { font-size: 80px; margin-bottom: 20px; }
+  .cover-title { font-size: 28px; font-weight: bold; margin-bottom: 12px; color: #fff; }
+  .cover-sub { font-size: 16px; color: #888; margin-bottom: 30px; line-height: 1.8; }
+  .cover-desc { background: #1a1a3a; border-radius: 16px; padding: 20px; text-align: left; margin-bottom: 30px; }
+  .cover-desc p { font-size: 14px; color: #aaa; line-height: 2; }
+  .btn-start { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border: none; padding: 16px 48px; font-size: 18px; border-radius: 50px; cursor: pointer; transition: transform 0.2s; }
+  .btn-start:hover { transform: scale(1.05); }
+  .btn-start:active { transform: scale(0.98); }
+  
+  /* 题目页 */
+  .page-quiz { display: none; }
+  .progress-bar { height: 4px; background: #333; border-radius: 2px; margin-bottom: 30px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); width: 0%; transition: width 0.4s; }
+  .question-num { font-size: 13px; color: #667eea; margin-bottom: 8px; }
+  .question-text { font-size: 20px; font-weight: bold; margin-bottom: 30px; line-height: 1.6; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option { background: #1a1a3a; border: 2px solid #2a2a4a; border-radius: 14px; padding: 16px 20px; font-size: 15px; color: #ccc; cursor: pointer; transition: all 0.2s; text-align: left; line-height: 1.6; }
+  .option:hover { border-color: #667eea; color: #fff; }
+  .option.selected { border-color: #667eea; background: #1e1e4a; color: #fff; }
+  
+  /* 结果页 */
+  .page-result { display: none; text-align: center; }
+  .result-type { font-size: 48px; margin-bottom: 10px; }
+  .result-title { font-size: 26px; font-weight: bold; margin-bottom: 8px; }
+  .result-score { font-size: 14px; color: #667eea; margin-bottom: 24px; }
+  .result-score span { font-size: 20px; font-weight: bold; }
+  .result-desc { background: #1a1a3a; border-radius: 16px; padding: 24px; text-align: left; margin-bottom: 24px; }
+  .result-desc h3 { font-size: 16px; color: #667eea; margin-bottom: 12px; }
+  .result-desc p { font-size: 14px; color: #aaa; line-height: 2; }
+  .result-suggest { background: #1e1e4a; border-radius: 12px; padding: 16px; text-align: left; margin-bottom: 24px; border-left: 3px solid #667eea; }
+  .result-suggest h4 { font-size: 14px; color: #fff; margin-bottom: 8px; }
+  .result-suggest p { font-size: 14px; color: #aaa; line-height: 1.8; }
+  .share-box { background: #1a1a3a; border-radius: 16px; padding: 20px; text-align: left; margin-bottom: 20px; }
+  .share-box h4 { font-size: 15px; color: #fff; margin-bottom: 12px; }
+  .share-box p { font-size: 13px; color: #888; line-height: 1.8; margin-bottom: 12px; }
+  .share-text { background: #0a0a1a; border-radius: 8px; padding: 12px; font-size: 13px; color: #aaa; line-height: 1.8; margin-bottom: 12px; border: 1px solid #333; }
+  .btn-copy { background: #667eea; color: #fff; border: none; padding: 12px 32px; font-size: 15px; border-radius: 50px; cursor: pointer; width: 100%; }
+  .btn-copy:hover { background: #5570d9; }
+  .btn-retry { background: transparent; color: #666; border: none; padding: 12px; font-size: 13px; cursor: pointer; margin-top: 10px; }
+  .btn-retry:hover { color: #aaa; }
+  
+  .footer { text-align: center; padding: 30px 0; font-size: 12px; color: #444; }
+  .footer a { color: #667eea; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 封面 -->
+  <div id="page-cover" class="page-cover">
+    <div class="cover-icon">🧠</div>
+    <div class="cover-title">测测你的认知体质</div>
+    <div class="cover-sub">3分钟 · 了解你的认知堵塞点</div>
+    <div class="cover-desc">
+      <p>📊 已有 <strong style="color:#667eea">3,847</strong> 人测试</p>
+      <p>🔍 6种认知体质，你是哪一种？</p>
+      <p>💡 测完获得专属解读和建议</p>
+    </div>
+    <button class="btn-start" onclick="startTest()">开始测试 →</button>
+  </div>
+
+  <!-- 题目 -->
+  <div id="page-quiz" class="page-quiz">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="question-num" id="qnum">第 1 题</div>
+    <div class="question-text" id="qtext"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <!-- 结果 -->
+  <div id="page-result" class="page-result">
+    <div class="result-type" id="rtype-icon">🧘</div>
+    <div class="result-title" id="rtype-name"></div>
+    <div class="result-score">你的得分 <span id="rscore"></span></div>
+    <div class="result-desc">
+      <h3>📋 体质解读</h3>
+      <p id="rdesc"></p>
+    </div>
+    <div class="result-suggest">
+      <h4>💊 习道处方</h4>
+      <p id="rsuggest"></p>
+    </div>
+    <div class="share-box">
+      <h4>🚀 立即行动</h4>
+      <p>转发到朋友圈，截图发「习道」公众号后台<br>免费加入「认知淬炼营」，7天疏通认知经络</p>
+      <div class="share-text" id="share-text"></div>
+      <button class="btn-copy" id="btn-copy" onclick="copyShare()">复制文案 → 去朋友圈</button>
+    </div>
+    <button class="btn-retry" onclick="location.reload()">重新测试</button>
+  </div>
+
+</div>
+<div class="footer">
+  习道 · 认知即修行<br>
+  菜单栏「认知破局」持续更新
+</div>
+
+<script>
+const questions = [
+  {
+    q: "你每天刷手机获取信息的时间？",
+    opts: [
+      { text: "A. 30分钟以内，刷完很有收获", score: 10 },
+      { text: "B. 1-2小时，偶尔有收获", score: 20 },
+      { text: "C. 3-5小时，刷完记不住几条", score: 30 },
+      { text: "D. 5小时以上，刷完脑子一片空白", score: 40 }
+    ]
+  },
+  {
+    q: "看到干货文章，你的第一反应？",
+    opts: [
+      { text: "A. 立刻读完，马上用", score: 10 },
+      { text: "B. 先收藏，以后有时间再读", score: 30 },
+      { text: "C. 看看标题，决定要不要点", score: 20 },
+      { text: "D. 收藏了就当学过了，关掉继续刷", score: 40 }
+    ]
+  },
+  {
+    q: "学了一个新方法/技能，你会？",
+    opts: [
+      { text: "A. 24小时内用一次，实践中消化", score: 10 },
+      { text: "B. 想想适不适合自己，再决定用不用", score: 20 },
+      { text: "C. 收藏起来，等有整块时间再说", score: 30 },
+      { text: "D. 觉得有道理，但第二天就忘了", score: 40 }
+    ]
+  },
+  {
+    q: "面对重要的人生/职业决策，你通常？",
+    opts: [
+      { text: "A. 快速决定，边做边调整", score: 10 },
+      { text: "B. 收集信息，理性分析后再决定", score: 20 },
+      { text: "C. 问很多人意见，越问越纠结", score: 30 },
+      { text: "D. 能拖就拖，怕选错", score: 40 }
+    ]
+  },
+  {
+    q: "你觉得自己最大的认知困惑是？",
+    opts: [
+      { text: "A. 信息太多，不知道哪些值得看", score: 25 },
+      { text: "B. 看了很多，但生活中没变化", score: 25 },
+      { text: "C. 道理都懂，但就是做不到", score: 25 },
+      { text: "D. 不知道自己缺什么，很迷茫", score: 40 }
+    ]
+  }
+];
+
+const results = [
+  { max: 80,  icon: "🧘", name: "通透型", color: "#4ade80",
+    desc: "你的认知经络通畅，信息进来能被有效吸收和转化。你不是学得少的人，而是能把学到的东西真正用起来的人。",
+    suggest: "继续保持现有习惯，但可以有意识地拓宽认知边界。关注习道「文明观测」栏目，从历史规律中汲取更高维度的智慧。"
+  },
+  { max: 110, icon: "💡", name: "警觉型", color: "#60a5fa",
+    desc: "你有一定的认知过滤意识，但偶尔会被信息带跑。你知道自己有问题，但还没有建立系统的应对机制。",
+    suggest: "每天花5分钟写「认知消化笔记」：今天看到什么、让我想到什么、可以立刻做什么。关注习道「灰区雷达」栏目，学会识别认知陷阱。"
+  },
+  { max: 140, icon: "🔥", name: "堵塞型", color: "#fb923c",
+    desc: "你的认知系统有明显的堵塞点。信息进得多，但转化率低。道理懂很多，行动跟不上认知，这是最常见的认知困境。",
+    suggest: "立即开始「72小时行动法」：学到一个方法，72小时内必须用一次。加入习道「认知淬炼营」，群内每日打卡，用外部约束打破内部拖延。"
+  },
+  { max: 200, icon: "🚨", name: "过载型", color: "#f87171",
+    desc: "你的认知系统已经严重过载。信息量远远超过处理能力，大脑长期处于「卡顿状态」。这不是你不努力，是输入和输出严重失衡。",
+    suggest: "第一步：断网24小时，让大脑休息。第二步：删掉3个低质量的资讯来源。第三步：只关注习道一个号，每天5分钟，从头建立认知节奏。"
+  }
+];
+
+let current = 0;
+let totalScore = 0;
+let answers = [];
+
+function startTest() {
+  document.getElementById('page-cover').style.display = 'none';
+  document.getElementById('page-quiz').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('qnum').textContent = `第 ${current + 1} 题 / 共 ${questions.length} 题`;
+  document.getElementById('qtext').textContent = q.q;
+  document.getElementById('progress').style.width = `${(current / questions.length) * 100}%`;
+  
+  const optsEl = document.getElementById('options');
+  optsEl.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt.text;
+    btn.onclick = () => selectOption(i, opt.score);
+    optsEl.appendChild(btn);
+  });
+}
+
+function selectOption(idx, score) {
+  // 视觉反馈
+  const opts = document.querySelectorAll('.option');
+  opts.forEach((o, i) => {
+    o.classList.remove('selected');
+    if (i === idx) o.classList.add('selected');
+  });
+  
+  answers.push({ q: current, score });
+  totalScore += score;
+  
+  setTimeout(() => {
+    current++;
+    if (current < questions.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 300);
+}
+
+function showResult() {
+  document.getElementById('page-quiz').style.display = 'none';
+  document.getElementById('page-result').style.display = 'block';
+  document.getElementById('progress').style.width = '100%';
+  
+  let result = results[0];
+  for (const r of results) {
+    if (totalScore <= r.max) { result = r; break; }
+  }
+  
+  document.getElementById('rtype-icon').textContent = result.icon;
+  document.getElementById('rtype-name').textContent = result.name;
+  document.getElementById('rscore').textContent = totalScore;
+  document.getElementById('rdesc').textContent = result.desc;
+  document.getElementById('rsuggest').textContent = result.suggest;
+  
+  const shareText = `我在习道测了「认知体质」，结果是「${result.name}」——${result.desc.slice(0, 40)}...\n\n测完才知道，原来我的认知问题是这个！\n\n你也来测测？点击链接 → ${window.location.href}`;
+  document.getElementById('share-text').textContent = shareText;
+}
+
+function copyShare() {
+  const text = document.getElementById('share-text').textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('btn-copy');
+      btn.textContent = '✅ 已复制！去朋友圈发布';
+      setTimeout(() => { btn.textContent = '复制文案 → 去朋友圈'; }, 3000);
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const btn = document.getElementById('btn-copy');
+    btn.textContent = '✅ 已复制！去朋友圈发布';
+    setTimeout(() => { btn.textContent = '复制文案 → 去朋友圈'; }, 3000);
+  }
+}
+</script>
+</body>
+</html>
